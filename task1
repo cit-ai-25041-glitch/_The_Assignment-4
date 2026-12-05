@@ -1,0 +1,139 @@
+#ifndef EMPLOYEE_H
+#define EMPLOYEE_H
+
+#include <string>
+using namespace std;
+
+class Employee {
+private:
+    int EmployeeId;
+    string name;
+    string designation;
+    int hourlyPayRate;
+    int numberOfHoursWorked;
+    const int WEEKLY_WORKING_HOURS;
+
+public:
+    // Default constructor
+    Employee();
+
+    // Parametrized constructor
+    Employee(int id, string empName, string empDesignation, int rate, int hours);
+
+    // Destructor
+    ~Employee();
+
+    // Accessors
+    int getEmployeeId() const;
+    string getName() const;
+    string getDesignation() const;
+    int getHourlyPayRate() const;
+    int getNumberOfHoursWorked() const;
+    int getWeeklyWorkingHours() const;
+
+    // Mutators
+    void setEmployeeId(int id);
+    void setName(string empName);
+    void setDesignation(string empDesignation);
+    void setHourlyPayRate(int rate);
+    void setNumberOfHoursWorked(int hours);
+
+    // Salary calculations
+    int calculateMonthlySalary() const;
+    int calculateWeeklySalary() const;
+    int calculateOverTime() const;
+};
+
+#endif
+
+..... 
+
+#include "Employee.h"
+#include <iostream>
+
+Employee::Employee()
+    : EmployeeId(0), name(""), designation(""),
+      hourlyPayRate(0), numberOfHoursWorked(0), WEEKLY_WORKING_HOURS(40) {}
+
+Employee::Employee(int id, string empName, string empDesignation, int rate, int hours)
+    : EmployeeId(id), name(empName), designation(empDesignation),
+      hourlyPayRate(rate), numberOfHoursWorked(hours), WEEKLY_WORKING_HOURS(40) {}
+
+Employee::~Employee() {
+    cout << "Employee " << name << " is destroyed" << endl;
+}
+
+int Employee::getEmployeeId() const { return EmployeeId; }
+string Employee::getName() const { return name; }
+string Employee::getDesignation() const { return designation; }
+
+int Employee::getHourlyPayRate() const { return hourlyPayRate; }
+int Employee::getNumberOfHoursWorked() const { return numberOfHoursWorked; }
+int Employee::getWeeklyWorkingHours() const { return WEEKLY_WORKING_HOURS; }
+
+void Employee::setEmployeeId(int id) { EmployeeId = id; }
+void Employee::setName(string empName) { name = empName; }
+void Employee::setDesignation(string empDesignation) { designation = empDesignation; }
+void Employee::setHourlyPayRate(int rate) { hourlyPayRate = rate; }
+void Employee::setNumberOfHoursWorked(int hours) { numberOfHoursWorked = hours; }
+
+// Overtime pay: extra hours are paid at 1.5 times the hourly rate
+int Employee::calculateOverTime() const {
+    if (numberOfHoursWorked <= WEEKLY_WORKING_HOURS)
+        return 0;
+
+    int extraHours = numberOfHoursWorked - WEEKLY_WORKING_HOURS;
+    return extraHours * hourlyPayRate * 3 / 2;
+}
+
+// Weekly salary: regular hours at normal rate + overtime pay
+int Employee::calculateWeeklySalary() const {
+    int regularHours = (numberOfHoursWorked < WEEKLY_WORKING_HOURS)
+                           ? numberOfHoursWorked : WEEKLY_WORKING_HOURS;
+
+    return regularHours * hourlyPayRate + calculateOverTime();
+}
+
+// Monthly salary: 4 weeks
+int Employee::calculateMonthlySalary() const {
+    return calculateWeeklySalary() * 4;
+}
+
+..... 
+
+
+#include <iostream>
+#include "Employee.h"
+using namespace std;
+
+void showEmployee(const Employee &e) {
+    cout << "ID: " << e.getEmployeeId() << ", Name: " << e.getName()
+         << ", Designation: " << e.getDesignation() << endl;
+
+    cout << "Hours worked: " << e.getNumberOfHoursWorked()
+         << ", Hourly rate: " << e.getHourlyPayRate() << endl;
+
+    cout << "Overtime pay: " << e.calculateOverTime() << endl;
+    cout << "Weekly salary: " << e.calculateWeeklySalary() << endl;
+    cout << "Monthly salary: " << e.calculateMonthlySalary() << endl << endl;
+}
+
+int main() {
+    Employee e1(1, "Ali", "Manager", 100, 52);
+    Employee e2(2, "Sara", "Developer", 80, 40);
+    Employee e3;
+
+    e3.setEmployeeId(3);
+    e3.setName("Omar");
+    e3.setDesignation("Clerk");
+    e3.setHourlyPayRate(60);
+    e3.setNumberOfHoursWorked(35);
+
+    showEmployee(e1);
+    showEmployee(e2);
+    showEmployee(e3);
+
+    return 0;
+}
+
+
